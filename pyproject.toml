@@ -1,0 +1,36 @@
+[project]
+name = "cross-asset-volatility-alpha"
+version = "1.0.0"
+description = "Cross-asset intraday Garman-Klass volatility forecasting and walk-forward portfolio backtesting across CAC 40, DAX 40, Dow 30, FTSE 100, and Top-15 Crypto."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.12"
+dependencies = [
+    "matplotlib>=3.11.2",
+    "numpy>=2.5.5",
+    "pandas>=3.1.2",
+    "requests>=2.32.0",
+    "scikit-learn>=1.10.0",
+    "scipy>=1.15.0",
+    "yfinance>=1.9.0",
+]
+
+[project.scripts]
+volalpha = "volalpha.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.13.7,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "volalpha"
+module-root = "src"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
