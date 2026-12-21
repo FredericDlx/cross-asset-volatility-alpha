@@ -1,3 +1,5 @@
+**🇬🇧 English** | [🇫🇷 Version française](README.fr.md)
+
 # Cross-Asset Intraday Volatility Forecasting & Walk-Forward Alpha Lab
 
 [![CI](https://img.shields.io/badge/tests-pytest%20%2B%20no--leakage-brightgreen)](.github/workflows/ci.yml)
