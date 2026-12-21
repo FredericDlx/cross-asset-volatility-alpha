@@ -1,126 +1,126 @@
-**🇬🇧 English** | [🇫🇷 Version française](README.fr.md)
+**🇫🇷 Français** | [🇬🇧 English version](README.en.md)
 
-# Cross-Asset Intraday Volatility Forecasting & Walk-Forward Alpha Lab
+# Prévision de Volatilité Intraday Multi-Actifs & Laboratoire d'Alpha Walk-Forward
 
 [![CI](https://img.shields.io/badge/tests-pytest%20%2B%20no--leakage-brightgreen)](.github/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/python-3.12%2B-blue)](pyproject.toml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-slate)](LICENSE)
 
-A production-structured quantitative research library that downloads **intraday hourly OHLC data** across **5 major global markets (222 assets)**, forecasts multi-asset realized volatility from the past 20 periods using **Garman-Klass OHLC variance + Purged Panel Ridge**, and evaluates whether volatility forecasts generate real out-of-sample risk-adjusted alpha after **exact market-specific transaction taxes (French TTF 0.40%, UK SDRT 0.50%), brokerage, slippage, and perpetual funding**.
+Bibliothèque de recherche quantitative structurée pour la production qui télécharge des **données intraday horaires OHLC** sur **5 grands marchés mondiaux (222 actifs)**, prévoit conjointement la volatilité réalisée multi-actifs à partir des 20 dernières périodes via **Garman-Klass OHLC + Panel Ridge purgé**, et évalue objectivement la génération d'alpha hors-échantillon après prise en compte **exacte des taxes de transaction (TTF française 0,40 %, Stamp Duty UK 0,50 %), du courtage, du slippage et du funding perpétuel**.
 
 ---
 
-## Key Empirical Findings
+## Principaux résultats empiriques
 
-1. **Intraday Session Length Governs Forecastability** — Across 222 real assets, hourly Garman-Klass realized volatility ($R^2(\log)$ out-of-sample) scales monotonically with continuous intraday trading hours:
-   - **Dow Jones 30** (6.5h/day NYSE): $R^2(\log) = 0.32$ (`J+1`) / $0.38$ (`J+5`)
-   - **CAC 40, DAX 40, FTSE 100** (8.5h/day Europe/London): $R^2(\log) = 0.47\text{–}0.48$ (`J+1`) / $0.54\text{–}0.57$ (`J+5`)
-   - **Top-15 Crypto** (24h/day continuous, zero overnight gap): $R^2(\log) = \mathbf{0.71}$ (`J+1`) / $\mathbf{0.66}$ (`J+5`)
-2. **Universal Risk Reduction (5/5 Markets), Regime-Dependent Directional Alpha** — Forecast-driven covariance ($\hat{\Sigma}_t = D_{\text{pred},t}\,R_{\text{LW},t}\,D_{\text{pred},t}$) cuts realized portfolio volatility by **20%–37%** and slashes max drawdowns across **every single market**. However, directional outperformance over equal-weight indices is **regime-dependent**:
-   - **CAC 40 & Dow 30**: Dynamic Min-Variance & Low-Vol outperform strongly (net Sharpe **1.22** vs 0.63 on CAC 40 even after French TTF; **1.04** vs 0.58 DJIA on Dow 30).
-   - **FTSE 100**: Naive Low-Vol lags during a cyclical mining/bank rally, yet Dynamic Min-Variance still lifts net Sharpe (**1.66** vs 1.37 on CFD/swap).
-   - **DAX 40**: Defensive tilts reduce volatility (-22%) but trail the defense/energy-led rally, where zero-TTF short-term Mean-Reversion outperforms (**Sharpe 0.94** vs 0.71).
-   - **Crypto Top-15** (through a **-65% BTC / -73% altcoin drawdown**): Coupling a 30-day trend filter with $1/\hat{\sigma}$ sizing and volatility targeting delivers **+15.3% to +23.5% net CAGR** at realistic **Kraken Pro Maker fees (22 bps)** while cutting max drawdown from **-73.2% to -29% / -30%**.
-3. **Purchase Transaction Taxes Destroy High-Frequency Equity Rebalancing** — Modeling exact French TTF (`0.40%` on French-HQ buys, exempting `AIR.PA`, `MT.AS`, `ENX.PA`, `ERF.PA`, `STLAP.PA`, `STMPA.PA`) and UK SDRT (`0.50%`) proves that daily rebalancing collapses CAC 40 Min-Variance Sharpe from **1.44 gross → 0.50 net**, whereas monthly (`20d`) rebalancing preserves **1.22 net Sharpe**.
+1. **La durée de cotation continue gouverne la prévisibilité de la volatilité** — Sur 222 actifs réels, la précision hors-échantillon ($R^2(\log)$) de l'estimateur Garman-Klass horaire croît de façon monotone avec la part de cotation continue :
+   - **Dow Jones 30** (6,5h/j NYSE) : $R^2(\log) = 0,32$ (`J+1`) / $0,38$ (`J+5`)
+   - **CAC 40, DAX 40, FTSE 100** (8,5h/j Europe/Londres) : $R^2(\log) = 0,47\text{–}0,48$ (`J+1`) / $0,54\text{–}0,57$ (`J+5`)
+   - **Crypto Top-15** (24h/24 continu, zéro gap *overnight*) : $R^2(\log) = \mathbf{0,71}$ (`J+1`) / $\mathbf{0,66}$ (`J+5`)
+2. **Réduction universelle du risque (5/5 marchés), mais alpha directionnel dépendant du régime** — La matrice de covariance prévisionnelle ($\hat{\Sigma}_t = D_{\text{pred},t}\,R_{\text{LW},t}\,D_{\text{pred},t}$) réduit la volatilité réalisée de **20 % à 37 %** et amortit fortement les *drawdowns* sur **tous les marchés**. En revanche, la surperformance directionnelle sur actions dépend du régime sectoriel :
+   - **CAC 40 & Dow 30** : *Min-Variance Dynamique* et *Low-Vol* surperforment nettement (Sharpe net **1,22** vs 0,63 sur CAC 40 *même après TTF 0,40 %* ; **1,04** vs 0,58 DJIA sur Dow 30).
+   - **FTSE 100** : le *Low-Vol* pur souffre lors du rallye minier/bancaire, mais *Min-Variance Dynamique* améliore nettement le Sharpe (**1,66** vs 1,37 en CFD/swap).
+   - **DAX 40** : les stratégies défensives coupent bien la volatilité (-22 %) mais sous-performent un marché tiré par les valeurs très volatiles (défense/énergie), où un *Mean-Reversion* court terme sans TTF domine (**Sharpe 0,94** vs 0,71).
+   - **Crypto Top-15** (à travers un krach de **-65 % sur BTC et -73 % sur les altcoins**) : coupler un filtre de tendance 30j au dimensionnement $1/\hat{\sigma}$ + *Volatility Targeting* génère **+15,3 % à +23,5 %/an net** aux frais **Kraken Pro Maker (22 bps)** tout en divisant le drawdown maximal par plus de deux (**-30,5 %** contre **-73,3 %**).
+3. **Les taxes sur les achats détruisent le rebalancement quotidien** — La modélisation exacte de la **TTF française (`0,40 %`**, avec exonération des 6 sièges hors France : `AIR.PA`, `MT.AS`, `ENX.PA`, `ERF.PA`, `STLAP.PA`, `STMPA.PA`) et du **Stamp Duty britannique (`0,50 %`)** montre que le rebalancement quotidien fait chuter le Sharpe de *Min-Variance* sur le CAC 40 de **1,44 brut → 0,50 net**, tandis que le rebalancement mensuel (`20j`) préserve un Sharpe net de **1,22**.
 
-![Forecast Precision Across 5 Markets](docs/figures/fig1_forecast_accuracy.png)
+![Précision des prévisions sur 5 marchés](docs/figures/fig1_forecast_accuracy.png)
 
 ---
 
-## Out-of-Sample Walk-Forward Results
+## Résultats des backtests *walk-forward* hors-échantillon
 
-All backtests use **strictly causal expanding walk-forward retraining** (re-fitted every 20 trading days with purged cross-validation), **exact inter-rebalance weight drift**, and **unit-tested look-ahead invariance** (`tests/test_no_leakage.py`).
+Tous les backtests reposent sur un **réentraînement expansif strictement causal** (tous les 20 jours avec purge anti-chevauchement), une **dérive exacte des poids** entre rebalancements, et des **tests unitaires d'invariance causale** garantissant zéro *look-ahead bias* (`tests/test_no_leakage.py`).
 
-![Out-of-Sample Equity Curves and Crypto Drawdown Protection](docs/figures/fig2_oos_equity_curves.png)
+![Courbes de capital hors-échantillon et protection de drawdown crypto](docs/figures/fig2_oos_equity_curves.png)
 
-### Cross-Market Summary (Default Cadence, Net of Realistic Costs)
+### Synthèse multi-marchés (cadence par défaut, net de frais réalistes)
 
-| Market (Assets) | OOS Window | Realistic Cost Model | Best Strategy (Net) | Net CAGR | Ann. Vol | **Net Sharpe** (vs Bench.) | Max DD (vs Bench.) |
+| Marché (Actifs) | Fenêtre OOS | Modèle de coûts réaliste | Meilleure stratégie (Net) | CAGR Net | Vol ann. | **Sharpe Net** (vs Bench.) | Max DD (vs Bench.) |
 | :--- | :---: | :--- | :--- | :---: | :---: | :---: | :---: |
-| **CAC 40** (40) | 2025-01 → 2026-12 (498d) | Cash FR (`5 bps + 0.40% TTF`) | Min-Variance Dynamic (`20d`) | **+14.42%** | 11.55% | **1.22** *(vs 0.63)* | **-9.86%** *(vs -15.34%)* |
-| **Dow Jones 30** (30) | 2024-12 → 2026-12 (491d) | US IBKR (`2 bps, 0% Tax`) | Low-Vol Top 10 / Min-Var (`20d`) | **+13.66%** / **+12.58%** | 13.20% / 12.27% | **1.04** / **1.03** *(vs 0.58 DJIA)* | **-11.65%** *(vs -16.52%)* |
-| **FTSE 100** (97) | 2025-01 → 2026-12 (498d) | UK CFD (`3 bps, 0% SDRT`) | Min-Variance Dynamic (`20d`) | **+18.28%** | 10.45% | **1.66** *(vs 1.37)* | **-10.80%** *(vs -13.67%)* |
-| **DAX 40** (40) | 2025-01 → 2026-12 (498d) | Xetra (`2 bps, 0% Tax`) | Mean-Rev 5d Raw (`20d`) | **+16.84%** | 18.25% | **0.94** *(vs 0.71)* | -17.20% *(vs -15.06%)* |
-| **Crypto Top-15** (15) | 2024-08 → 2026-12 (853d) | Kraken Pro Tier 3 (`22 bps Maker`) | Trend 30d × Inv-Vol + VT (`7d`) | **+15.31%** | 27.92% | **0.65** *(vs -0.01 BTC)* | **-30.49%** *(vs -65.44% BTC)* |
+| **CAC 40** (40) | 2025-01 → 2026-12 (498j) | Cash FR (`5 bps + TTF 0,40 %`) | Min-Variance Dynamique (`20j`) | **+14,42 %** | 11,55 % | **1,22** *(vs 0,63)* | **-9,86 %** *(vs -15,34 %)* |
+| **Dow Jones 30** (30) | 2024-12 → 2026-12 (491j) | US IBKR (`2 bps, 0 % taxe`) | Low-Vol Top 10 / Min-Var (`20j`) | **+13,66 %** / **+12,58 %** | 13,20 % / 12,27 % | **1,04** / **1,03** *(vs 0,58 DJIA)* | **-11,65 %** *(vs -16,52 %)* |
+| **FTSE 100** (97) | 2025-01 → 2026-12 (498j) | UK CFD (`3 bps, 0 % SDRT`) | Min-Variance Dynamique (`20j`) | **+18,28 %** | 10,45 % | **1,66** *(vs 1,37)* | **-10,80 %** *(vs -13,67 %)* |
+| **DAX 40** (40) | 2025-01 → 2026-12 (498j) | Xetra (`2 bps, 0 % taxe`) | Mean-Rev 5j Brut (`20j`) | **+16,84 %** | 18,25 % | **0,94** *(vs 0,71)* | -17,20 % *(vs -15,06 %)* |
+| **Crypto Top-15** (15) | 2024-08 → 2026-12 (853j) | Kraken Pro Tier 3 (`22 bps Maker`) | Trend 30j × Inv-Vol + VT (`7j`) | **+15,31 %** | 27,92 % | **0,65** *(vs -0,01 BTC)* | **-30,49 %** *(vs -65,44 % BTC)* |
 
-![Transaction Tax Friction vs Rebalancing Cadence](docs/figures/fig3_tax_and_cadence_impact.png)
+![Impact des taxes TTF/SDRT selon la cadence de rebalancement](docs/figures/fig3_tax_and_cadence_impact.png)
 
-![Cross-Market Net Sharpe and Volatility Reduction Matrix](docs/figures/fig4_cross_market_regime_matrix.png)
+![Matrice multi-marchés : Sharpe net et réduction de volatilité](docs/figures/fig4_cross_market_regime_matrix.png)
 
 ---
 
-## Methodology & Engineering Highlights
+## Méthodologie & points forts d'ingénierie
 
-### 1. Intraday Garman-Klass Realized Volatility
-For each asset $i$ and trading session $t$, hourly OHLC bars $(O_\tau, H_\tau, L_\tau, C_\tau)$ are aggregated via the Garman-Klass (1980) range estimator plus overnight close-to-open variance (omitted for 24/7 crypto):
+### 1. Volatilité réalisée intraday Garman-Klass
+Pour chaque actif $i$ et séance $t$, les barres horaires OHLC $(O_\tau, H_\tau, L_\tau, C_\tau)$ sont agrégées par l'estimateur de Garman-Klass (1980) complété de la variance du saut *overnight* pour les actions (omis pour la crypto 24/7) :
 
 $$\sigma_{i,t}^{\text{GK}} = \sqrt{\mathbb{1}_{\text{eq}}\left(\ln\frac{O_{i,t,1}}{C_{i,t-1,\text{last}}}\right)^2 + \sum_{\tau \in t}\max\!\left(0,\ \frac{1}{2}\left(\ln\frac{H_{i,\tau}}{L_{i,\tau}}\right)^2 - (2\ln 2 - 1)\left(\ln\frac{C_{i,\tau}}{O_{i,\tau}}\right)^2\right)}$$
 
-For multi-day horizon $H \in \{1, 5\}$, the target is the RMS daily volatility $\sigma_{i, t+1:t+H} = \sqrt{\frac{1}{H}\sum_{h=1}^H \sigma_{i,t+h}^2}$.
+Pour un horizon $H \in \{1, 5\}$, la cible est la volatilité quadratique moyenne (RMS) : $\sigma_{i, t+1:t+H} = \sqrt{\frac{1}{H}\sum_{h=1}^H \sigma_{i,t+h}^2}$.
 
-### 2. Multi-Output Panel Ridge with Purged SVD Cross-Validation
-- **Features**: Strictly the 20 lagged log-volatilities of asset $i$ plus the 20 lagged cross-sectional market mean log-volatilities (`panel` mode), with optional direct multivariate `joint` ($20K \to K$) and `own_only` baselines.
-- **Optimization**: One thin SVD per chronological `TimeSeriesSplit` fold (with `gap = horizon - 1` purging to prevent overlapping-target leakage) evaluates 35 regularization strengths $\alpha$ simultaneously in milliseconds.
-- **Unbiased Level Recovery**: Non-parametric Duan smearing estimator $\hat{\sigma}_{i,t+H} = \exp(\hat{z}_{i,t+H})\cdot \frac{1}{N}\sum_{s=1}^N \exp(z_{i,s} - \hat{z}_{i,s})$ guarantees strictly positive forecasts and minimizes Patton's (2011) QLIKE loss.
+### 2. Modèle Panel Ridge multi-sortie avec validation croisée SVD purgée
+- **Paramètres d'entrée** : strictement les **20 dernières périodes de log-volatilité** de l'actif $i$ + les **20 périodes de log-volatilité moyenne du marché** (mode `panel`), avec alternatives `joint` ($20K \to K$) et `own_only`.
+- **Optimisation rapide** : une seule décomposition en valeurs singulières (SVD) par pli chronologique (`TimeSeriesSplit` avec purge `gap = horizon - 1`) évalue simultanément 35 valeurs de régularisation $\alpha$ en quelques millisecondes.
+- **Retour en niveau sans biais** : estimateur de *smearing* non-paramétrique de Duan $\hat{\sigma}_{i,t+H} = \exp(\hat{z}_{i,t+H})\cdot \frac{1}{N}\sum_{s=1}^N \exp(z_{i,s} - \hat{z}_{i,s})$ garantissant des prévisions strictement positives et minimisant la perte **QLIKE** (Patton, 2011).
 
-### 3. Real-World Market Microstructure Data Hygiene
-- **LSE `.L` Feed Sanitizer** (`sanitize_lse_gbx_gbp`): Automatically detects and normalizes Yahoo Finance's persistent 100× `GBX ↔ GBP` scale jumps (observed on `CCEP.L`, `CPG.L`, `IHG.L`) and caps LSE off-book opening/wick glitches (`HLN.L`, `LLOY.L`, `BA.L`).
-- **Normalized SLSQP Optimizer**: Scales daily covariance matrices $\hat{\Sigma}_t = D_{\text{pred},t}\,R_{\text{LW},t}\,D_{\text{pred},t}$ by $10^4$ (to $\%^2$) so SLSQP converges reliably to machine tolerance (`ftol=1e-12`).
-- **Exact Accounting**: Inter-rebalance weight drift, purchase-only TTF/SDRT with entity-level HQ exemptions, and pro-rata perpetual funding (eliminating artificial leverage creep on buy-and-hold benchmarks).
+### 3. Hygiène des données & réalisme microstructure
+- **Nettoyeur de flux LSE `.L`** (`sanitize_lse_gbx_gbp`) : détecte et normalise automatiquement les bascules persistantes ×100 `GBX ↔ GBP` de Yahoo Finance (observées sur `CCEP.L`, `CPG.L`, `IHG.L`) et écrête les mèches *off-book* aberrantes (`HLN.L`, `LLOY.L`, `BA.L`).
+- **Solveur SLSQP normalisé** : mise à l'échelle des matrices de covariance journalières en $\%^2$ ($\times 10^4$) pour une convergence précise (`ftol=1e-12`).
+- **Comptabilité exacte** : dérive organique des poids hors jours de rebalancement, TTF/SDRT calculées uniquement sur les achats nets des entités fiscales éligibles, et prélèvement *pro-rata* du funding perpétuel sans dérive artificielle du levier.
 
 ---
 
-## Project Structure
+## Structure du projet
 
 ```text
 .
-├── pyproject.toml                  # uv-managed dependencies & `volalpha` CLI entry point
-├── .github/workflows/ci.yml        # Automated pytest CI on every push/PR
-├── docs/figures/                   # Publication charts generated from live cached data
+├── pyproject.toml                  # Dépendances gérées par uv & point d'entrée CLI `volalpha`
+├── .github/workflows/ci.yml        # CI automatisée pytest à chaque push/PR
+├── docs/figures/                   # 4 figures de recherche générées sur données réelles
 ├── src/volalpha/
-│   ├── universes.py                # 5 market definitions, tax exemptions, fee regimes
-│   ├── data.py                     # Hourly OHLC loaders (yfinance, Binance, Wikipedia) + LSE sanitizer
+│   ├── universes.py                # 5 univers, exonérations fiscales et grilles de frais
+│   ├── data.py                     # Téléchargement horaire OHLC (yfinance, Binance, Wikipedia) + filtre LSE
 │   ├── volatility.py               # Garman-Klass & Close-to-Close RV, Panel Ridge SVD-CV, QLIKE
-│   ├── portfolio.py                # Dynamic Min-Variance, Risk Parity, Low-Vol, Trend/Mom, Mean-Rev
-│   ├── backtest.py                 # Strictly causal walk-forward engine & exact fee/tax accounting
-│   ├── plotting.py                 # Reproducible figure generation pipeline
-│   └── cli.py                      # Unified CLI (`forecast`, `backtest`, `report`)
+│   ├── portfolio.py                # Min-Variance dynamique, Risk Parity, Low-Vol, Trend/Mom, Mean-Rev
+│   ├── backtest.py                 # Moteur walk-forward causal & comptabilité exacte des coûts
+│   ├── plotting.py                 # Pipeline reproductible de génération des graphiques
+│   └── cli.py                      # Interface CLI unifiée (`forecast`, `backtest`, `report`)
 └── tests/
-    ├── test_no_leakage.py          # Programmatic causal-invariance proof (zero look-ahead bias)
-    ├── test_volatility.py          # SVD Ridge == sklearn Ridge, GK positivity, LSE 100x sanitizer
-    └── test_backtest.py            # French TTF, UK SDRT, weight drift, funding, Min-Var constraints
+    ├── test_no_leakage.py          # Preuve programmatique d'absence de look-ahead bias
+    ├── test_volatility.py          # Équivalence SVD Ridge / sklearn, positivité GK, filtre LSE 100x
+    └── test_backtest.py            # TTF française, SDRT UK, dérive des poids, funding, Min-Variance
 ```
 
 ---
 
-## Quick Start
+## Démarrage rapide
 
 ```bash
-# 1. Install environment with uv
+# 1. Installer l'environnement avec uv
 uv sync
 
-# 2. Forecast J+1 volatilities for all 40 CAC 40 stocks (or dow30, dax40, ftse100, crypto)
+# 2. Prévoir les 40 volatilités à J+1 du CAC 40 (ou dow30, dax40, ftse100, crypto)
 uv run volalpha forecast --market cac40 --estimator gk --horizon 1
 
-# 3. Run strictly causal walk-forward backtests
+# 3. Lancer les backtests walk-forward causaux
 uv run volalpha backtest --market cac40 --horizon 5 --rebal-freq 20 --use-cache
 uv run volalpha backtest --market crypto --horizon 5 --rebal-freq 7 --use-cache
 
-# 4. Regenerate all 4 cross-market figures
+# 4. Regénérer les 4 figures comparatives multi-marchés
 uv run volalpha report
 
-# 5. Run full unit & no-lookahead test suite
+# 5. Exécuter la suite complète de tests unitaires et anti-fuite
 uv run pytest -v
 ```
 
 ---
 
-## Honest Limitations & Next Research Extensions
+## Limites scientifiques & prolongements
 
-- **Sample Horizon & Survivorship Bias**: Yahoo Finance caps `1h` equity history at ~720 trading days (~2 years OOS), and using current index rosters introduces mild retrospective survivorship bias on 2025–2026 reshuffles (e.g., `GOOGL` replacing `VZ` in DJIA, `ENX`/`FGR` entering CAC 40).
-- **LSE Off-Book Prints**: Yahoo `.L` feeds mix LSE off-book prints into hourly `Open`/`High`/`Low`; production UK deployment should use a clean *SETS order-book only* feed.
-- **Next Research Step — Pure Volatility Arbitrage (RV vs IV)**: On equities, volatility forecasts alone are regime-sensitive for directional alpha. The purest alpha extension is comparing our `J+5` realized volatility forecasts ($R^2 = 0.71$ on crypto) against ATM implied volatility (`DVOL` / CME `MBT` options / CBOE equity options) with band delta-hedging.
+- **Profondeur d'historique & biais de survivance** : Yahoo Finance limite les barres `1h` actions à ~720 séances (~2 ans OOS) et l'utilisation des compositions actuelles introduit un léger biais de survivance sur les révisions 2025–2026 (ex. entrée de `GOOGL` dans le Dow Jones, `ENX`/`FGR` dans le CAC 40).
+- **Flux LSE hors-carnet** : Yahoo `.L` mélange les transactions *off-book* dans les champs `Open`/`High`/`Low` ; une mise en production britannique requiert un flux filtré *SETS order-book only*.
+- **Prochaine étape — Arbitrage de volatilité pure (RV prévue vs IV)** : sur actions, la prévision de volatilité seule reste sensible au régime directionnel. L'extension la plus directe consiste à comparer nos prévisions de volatilité réalisée (`J+5`, $R^2 = 0,71$ sur crypto) à la volatilité implicite ATM (`DVOL` / options CME `MBT` / options CBOE) avec *delta-hedging* par bande.
 
 ---
 
-*Disclaimer: This repository is strictly for quantitative research and educational purposes and does not constitute investment advice.*
+*Avertissement : ce dépôt est strictement destiné à la recherche quantitative et à des fins éducatives ; il ne constitue pas un conseil en investissement.*
